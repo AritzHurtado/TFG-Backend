@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["strictUndefinedChecks"]
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum CardColor {
+  Blanco
+  Naranja
+  Rojo
+  Violeta
+  Azul
+  Verde
+  Marrón
+  Amarillo
+  Rosa
+  Magenta
+  Cian
+  Lima
+}
+
+enum IconPosition {
+  top
+  bottom
+}
+
+enum Emisor {
+  IA
+  USER
+}
+
+model Usuario {
+  id       Int     @id @default(autoincrement())
+  nombre   String  @unique
+  password String
+  apiKey   String?
+
+  proyectos Proyecto[] @relation("Proyecto_Usuario")
+}
+
+model Proyecto {
+  id        Int @id @default(autoincrement())
+  idUsuario Int
+
+  nombre   String
+  lastEdit DateTime
+
+  form String?
+
+  color    CardColor
+  fontSize Int?
+
+  icon         String?
+  iconSize     Int?
+  iconPosition IconPosition?
+
+  usuario  Usuario   @relation("Proyecto_Usuario", fields: [idUsuario], references: [id])
+  mensajes Mensaje[] @relation("Mensaje_Proyecto")
+}
+
+model Mensaje {
+  id         Int @id @default(autoincrement())
+  idProyecto Int
+
+  emisor         Emisor
+  texto          String
+  respuestasForm String?
+
+  proyecto Proyecto @relation("Mensaje_Proyecto", fields: [idProyecto], references: [id])
+}
